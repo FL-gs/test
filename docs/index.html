@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmuMapper · Add a controller picture</title>
+<style>
+  :root {
+    --bg: #F0EFEA; --card: #FFFFFF; --ink: #1C1C1E; --soft: #6E6E73; --line: #E2E0D8;
+    --accent: #D9573A; --ok: #2E9E5B; --warn: #C98A12; --bad: #D0402F;
+    --light: #F0EFEA; --dark: #1C1C1E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 28px 32px 8px; }
+  header h1 { margin: 0; font-size: 24px; font-weight: 650; }
+  header p { margin: 4px 0 0; color: var(--soft); }
+  main { display: grid; grid-template-columns: 360px 1fr; gap: 24px; padding: 20px 32px 40px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  label { display: block; font-size: 13px; color: var(--soft); margin: 14px 0 5px; }
+  label:first-child { margin-top: 0; }
+  label .opt { color: #A3A3A8; }
+  input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #FBFAF7; }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: #fff; }
+  .hint { font-size: 12.5px; color: var(--soft); margin-top: 5px; min-height: 1em; }
+  .hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); } .hint.bad { color: var(--bad); }
+  .drop { border: 2px dashed var(--line); border-radius: 18px; padding: 34px 20px; text-align: center; color: var(--soft); cursor: pointer; transition: .15s; }
+  .drop.over { border-color: var(--accent); background: #FFF6F2; color: var(--accent); }
+  .drop strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+  .previews { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; overflow: hidden; }
+  .previews > div { aspect-ratio: 10 / 7; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; }
+  .previews canvas { max-width: 100%; max-height: 100%; }
+  .light { background: var(--light); } .dark { background: var(--dark); }
+  .picking .previews canvas { cursor: crosshair; }
+  .tag { position: absolute; top: 10px; left: 12px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); }
+  .dark .tag { color: #8E8E93; }
+  .swatches { display: flex; align-items: center; gap: 22px; margin-top: 20px; flex-wrap: wrap; }
+  .split { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line); }
+  .slot { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; border: 2px solid transparent; cursor: pointer; background: #FBFAF7; }
+  .slot:hover { border-color: var(--line); }
+  .slot.active { border-color: var(--accent); background: #FFF6F2; }
+  .slot .chip { width: 44px; height: 44px; border-radius: 10px; }
+  .slot .name { font-size: 12px; color: var(--soft); }
+  .slot .code { font: 600 14px ui-monospace, Consolas, monospace; }
+  .slot input[type=color] { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .pickhint { font-size: 13px; color: var(--accent); min-height: 1.2em; margin-top: 10px; }
+  .reset { font-size: 13px; color: var(--soft); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  .summary { margin-top: 20px; font-size: 14px; }
+  .summary div { padding: 6px 0; border-top: 1px solid var(--line); display: flex; gap: 12px; }
+  .summary div span:first-child { width: 110px; color: var(--soft); flex: none; }
+  .steps { margin-top: 22px; display: grid; gap: 10px; }
+  button.main { font: 600 15px inherit; font-family: inherit; padding: 13px 18px; border-radius: 12px; border: 0; cursor: pointer; background: var(--accent); color: #fff; text-align: left; }
+  button.main.second { background: var(--ink); }
+  button.main:disabled { background: #C8C6BF; cursor: not-allowed; }
+  button.main small { display: block; font-weight: 400; opacity: .85; font-size: 12.5px; margin-top: 2px; }
+  .problems { margin-top: 14px; color: var(--bad); font-size: 13.5px; }
+  .problems div::before { content: "• "; }
+  #empty { color: var(--soft); text-align: center; padding: 60px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Add a controller picture</h1>
+  <p>Drop your picture, fill in the details, check how it looks, then send it. Nothing is sent until the last step.</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="drop" id="drop">
+      <strong>Drop the picture here</strong>
+      PNG or WebP with a transparent background, controller seen from the front
+      <input type="file" id="file" accept="image/png,image/webp" hidden>
+    </div>
+    <div class="hint" id="pictureHint"></div>
+
+    <label for="brand">Brand</label>
+    <input type="text" id="brand" list="brands" placeholder="e.g. 8BitDo" autocomplete="off">
+    <datalist id="brands"></datalist>
+
+    <label for="model">Model</label>
+    <input type="text" id="model" list="models" placeholder="e.g. Ultimate 2C" autocomplete="off">
+    <datalist id="models"></datalist>
+    <div class="hint" id="modelHint"></div>
+
+    <label for="colour">Colour</label>
+    <input type="text" id="colour" placeholder="e.g. Pink" autocomplete="off">
+    <div class="hint" id="colourHint"></div>
+
+    <label for="android">Name shown in EmuMapper <span class="opt">(optional)</span></label>
+    <input type="text" id="android" placeholder="e.g. 8BitDo Ultimate 2C Wireless" autocomplete="off">
+    <div class="hint" id="androidHint">The name EmuMapper shows under "Player 1". Lets EmuMapper recognise the controller.</div>
+
+    <label for="ids">Controller id <span class="opt">(optional)</span></label>
+    <input type="text" id="ids" placeholder="e.g. 2dc8:301b" autocomplete="off">
+    <div class="hint" id="idsHint"></div>
+
+    <label for="source">Where the picture comes from <span class="opt">(optional)</span></label>
+    <input type="text" id="source" placeholder='A link, or "my photo"' autocomplete="off">
+  </section>
+
+  <section>
+    <div class="card" id="stage">
+      <div id="empty">Your picture will show here on a light and a dark background, as in EmuMapper.</div>
+      <div id="result" hidden>
+        <div class="previews">
+          <div class="light"><span class="tag">Light</span><canvas id="onLight"></canvas></div>
+          <div class="dark"><span class="tag">Dark</span><canvas id="onDark"></canvas></div>
+        </div>
+
+        <div class="swatches">
+          <div class="split" id="split" title="As shown in EmuMapper"></div>
+          <div class="slot" data-slot="0">
+            <div class="chip"></div>
+            <div><div class="name">Main colour</div><div class="code"></div></div>
+            <input type="color" title="Choose a colour">
+          </div>
+          <div class="slot" data-slot="1">
+            <div class="chip"></div>
+            <div><div class="name">Accent</div><div class="code"></div></div>
+            <input type="color" title="Choose a colour">
+          </div>
+          <button class="reset" id="reset">Work them out again</button>
+        </div>
+        <div class="pickhint" id="pickHint">Click a colour, then click on the controller to pick it there.</div>
+
+        <div class="summary" id="summary"></div>
+        <div class="problems" id="problems"></div>
+
+        <div class="steps">
+          <button class="main second" id="download">1. Download the prepared picture<small id="downloadInfo"></small></button>
+          <button class="main" id="send">2. Open the form on GitHub<small>Everything is filled in. Drag the downloaded picture into "Picture", then press "Create".</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const params = new URLSearchParams(location.search);
+const pagesRepo = location.hostname.endsWith(".github.io")
+  ? `${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}` : null;
+const REPO = params.get("repo") || pagesRepo || "FL-gs/emumapper-visuals";
+const TARGET_WIDTH = 800, MIN_WIDTH = 400;
+
+let catalogue = { models: [] }, frenchOf = {}, englishOf = {};
+let picture = null, auto = null, swatch = null, picking = null;
+
+const $ = id => document.getElementById(id);
+const tidy = t => t.replace(/\s+/g, " ").trim();
+const slug = t => t.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+async function fetchFirst(urls) {
+  for (const url of urls) {
+    try { const r = await fetch(url, { cache: "no-store" }); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  return null;
+}
+
+async function loadData() {
+  const raw = `https://raw.githubusercontent.com/${REPO}/main/`;
+  catalogue = await fetchFirst(["../catalog.json", raw + "catalog.json"]) || { models: [] };
+  frenchOf = await fetchFirst(["../scripts/colours.json", raw + "scripts/colours.json"]) || {};
+  englishOf = {};
+  for (const [en, fr] of Object.entries(frenchOf)) if (!(fr.toLowerCase() in englishOf)) englishOf[fr.toLowerCase()] = en;
+  const brands = [...new Set(catalogue.models.filter(m => m.type === "controller").map(m => m.brand))];
+  $("brands").innerHTML = brands.map(b => `<option value="${b}">`).join("");
+  update();
+}
+
+/* ---------- picture ---------- */
+
+function readPicture(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => { prepare(img); URL.revokeObjectURL(url); };
+  img.onerror = () => showPictureHint("This file cannot be opened. Use a PNG or WebP.", "bad");
+  img.src = url;
+}
+
+function prepare(img) {
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const { data, width, height } = x.getImageData(0, 0, c.width, c.height);
+  const a = (px, py) => data[(py * width + px) * 4 + 3];
+
+  let clear = 0, total = 0;
+  for (let px = 0; px < width; px += 4) for (const py of [0, height - 1]) { total++; if (a(px, py) < 16) clear++; }
+  for (let py = 0; py < height; py += 4) for (const px of [0, width - 1]) { total++; if (a(px, py) < 16) clear++; }
+  if (clear / total < 0.6) {
+    picture = null; update();
+    return showPictureHint("The background is not removed: the edges must be transparent. Cut the controller out first.", "bad");
+  }
+
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let py = 0; py < height; py++) for (let px = 0; px < width; px++) {
+    if (a(px, py) > 8) { if (px < left) left = px; if (px > right) right = px; if (py < top) top = py; if (py > bottom) bottom = py; }
+  }
+  if (right < 0) { picture = null; update(); return showPictureHint("The picture is fully transparent.", "bad"); }
+
+  const cw = right - left + 1, ch = bottom - top + 1;
+  if (cw < MIN_WIDTH) {
+    picture = null; update();
+    return showPictureHint(`The controller is only ${cw} px wide once cut out, at least ${MIN_WIDTH} px is needed.`, "bad");
+  }
+  const scale = Math.min(1, TARGET_WIDTH / cw);
+  const out = document.createElement("canvas");
+  out.width = Math.round(cw * scale); out.height = Math.round(ch * scale);
+  const ox = out.getContext("2d");
+  ox.imageSmoothingQuality = "high";
+  ox.drawImage(c, left, top, cw, ch, 0, 0, out.width, out.height);
+
+  picture = out;
+  auto = workOutSwatches(out);
+  swatch = auto.slice();
+  showPictureHint(`Ready: ${out.width} × ${out.height} px, background removed.`, "ok");
+  $("empty").hidden = true; $("result").hidden = false;
+  draw(); update();
+}
+
+function showPictureHint(text, kind) { const h = $("pictureHint"); h.textContent = text; h.className = "hint " + kind; }
+
+function draw() {
+  for (const id of ["onLight", "onDark"]) {
+    const c = $(id); c.width = picture.width; c.height = picture.height;
+    c.getContext("2d").drawImage(picture, 0, 0);
+  }
+  const [m, s] = swatch;
+  $("split").style.background = `linear-gradient(135deg, ${m} 50%, ${s} 50%)`;
+  document.querySelectorAll(".slot").forEach(el => {
+    const value = swatch[+el.dataset.slot];
+    el.querySelector(".chip").style.background = value;
+    el.querySelector(".code").textContent = value;
+    el.querySelector("input").value = value.toLowerCase();
+    el.classList.toggle("active", picking === +el.dataset.slot);
+  });
+  $("pickHint").textContent = picking === null
+    ? "Click a colour, then click on the controller to pick it there."
+    : `Click on the controller to pick the ${picking ? "accent" : "main colour"}. Esc to cancel.`;
+  document.body.classList.toggle("picking", picking !== null);
+}
+
+/* ---------- swatches (same idea as scripts/from_issue.py) ---------- */
+
+function toHsv([r, g, b]) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [((h * 60 + 360) % 360) / 360 * 255, max ? d / max * 255 : 0, max];
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+function workOutSwatches(canvas) {
+  const s = Math.min(1, 240 / Math.max(canvas.width, canvas.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(canvas.width * s)); c.height = Math.max(1, Math.round(canvas.height * s));
+  c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+  const pixels = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) pixels.push([d[i], d[i + 1], d[i + 2]]);
+  if (!pixels.length) return ["#808080", "#404040"];
+
+  const sorted = pixels.slice().sort((p, q) => (p[0] + p[1] + p[2]) - (q[0] + q[1] + q[2]));
+  let centres = Array.from({ length: 8 }, (_, k) => sorted[Math.floor((k + 0.5) / 8 * sorted.length)].slice());
+  let members = [];
+  for (let round = 0; round < 12; round++) {
+    members = centres.map(() => []);
+    for (const p of pixels) {
+      let best = 0, bd = Infinity;
+      centres.forEach((ce, k) => { const v = dist(p, ce); if (v < bd) { bd = v; best = k; } });
+      members[best].push(p);
+    }
+    centres = centres.map((ce, k) => members[k].length
+      ? [0, 1, 2].map(i => members[k].reduce((t, p) => t + p[i], 0) / members[k].length) : ce);
+  }
+  const groups = centres.map((c, k) => ({ c, n: members[k].length })).filter(g => g.n);
+  const main = groups.reduce((a, b) => (b.n > a.n ? b : a)).c;
+
+  const buckets = {};
+  for (const p of pixels) {
+    const [h, sat, val] = toHsv(p);
+    if (sat > 110 && val > 70 && dist(p, main) > 90) (buckets[Math.floor(h * 12 / 256)] ||= []).push([h, sat, val, p]);
+  }
+  let accent = null;
+  const lists = Object.values(buckets);
+  if (lists.length) {
+    const bucket = lists.reduce((a, b) => (b.length > a.length ? b : a));
+    if (bucket.length >= pixels.length * 0.002) {
+      const middle = bucket.slice().sort((a, b) => (a[1] + a[2]) - (b[1] + b[2]))[Math.floor(bucket.length / 2)][3];
+      if (dist(middle, main) > 80) accent = middle;
+    }
+  }
+  if (!accent) {
+    const others = groups.map(g => ({ share: g.n / pixels.length, c: g.c })).filter(g => g.share >= 0.03 && dist(g.c, main) > 60);
+    if (others.length) accent = others.reduce((a, b) => (dist(b.c, main) * Math.sqrt(b.share) > dist(a.c, main) * Math.sqrt(a.share) ? b : a)).c;
+    else if (main[0] + main[1] + main[2] < 240) accent = main.map(v => v + (255 - v) * 0.4);
+    else accent = main.map(v => v * 0.6);
+  }
+  return [hex(main), hex(accent)];
+}
+
+function pickAt(canvas, event) {
+  const r = canvas.getBoundingClientRect();
+  const px = Math.floor((event.clientX - r.left) / r.width * picture.width);
+  const py = Math.floor((event.clientY - r.top) / r.height * picture.height);
+  const d = picture.getContext("2d").getImageData(Math.max(0, px - 2), Math.max(0, py - 2), 5, 5).data;
+  const sum = [0, 0, 0]; let n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; n++; }
+  if (!n) return;
+  swatch[picking] = hex(sum.map(v => v / n));
+  picking = null;
+  draw(); update();
+}
+
+/* ---------- checks against the catalogue ---------- */
+
+function deviceIds(text) {
+  const ids = [];
+  for (const m of text.matchAll(/(?:vid_)?([0-9a-f]{4})\s*[:&/ ]\s*(?:pid_)?([0-9a-f]{4})/gi)) {
+    const v = `${m[1].toLowerCase()}:${m[2].toLowerCase()}`;
+    if (!ids.includes(v)) ids.push(v);
+  }
+  return ids;
+}
+
+function colourNames(colour) {
+  const key = colour.toLowerCase(), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  if (key in frenchOf) return { en: cap(colour), fr: frenchOf[key] };
+  if (key in englishOf) return { en: cap(englishOf[key]), fr: cap(colour) };
+  return { en: cap(colour) };
+}
+
+function check() {
+  const brandIn = tidy($("brand").value), modelIn = tidy($("model").value), colour = tidy($("colour").value);
+  const androidName = tidy($("android").value).toLowerCase(), ids = deviceIds($("ids").value);
+  const models = catalogue.models;
+  const problems = [];
+
+  const knownBrand = models.find(m => tidy(m.brand).toLowerCase() === brandIn.toLowerCase());
+  const brand = knownBrand ? knownBrand.brand : brandIn;
+  const existing = models.find(m => m.type === "controller" && tidy(m.brand).toLowerCase() === brand.toLowerCase()
+    && tidy(m.model).toLowerCase() === modelIn.toLowerCase());
+
+  $("models").innerHTML = models.filter(m => m.type === "controller" && tidy(m.brand).toLowerCase() === brand.toLowerCase())
+    .map(m => `<option value="${m.model}">`).join("");
+
+  const hint = (id, text, kind = "") => { const h = $(id); h.textContent = text; h.className = "hint " + kind; };
+  if (!brandIn || !modelIn) hint("modelHint", "");
+  else if (existing) hint("modelHint", `Adds a colour to ${existing.brand} ${existing.model}, which has ${existing.colours.map(c => c.name.en).join(", ")}.`, "ok");
+  else hint("modelHint", knownBrand ? `New model for ${brand}.` : `New brand and model.`, "");
+
+  const names = colour ? colourNames(colour) : null;
+  if (!colour) hint("colourHint", "");
+  else if (existing && existing.colours.some(c => slug(c.name.en) === slug(names.en)))
+    { hint("colourHint", `${existing.brand} ${existing.model} already has this colour.`, "bad"); problems.push(`${existing.model} already has a ${names.en} colour.`); }
+  else hint("colourHint", names.fr ? `English: ${names.en} · French: ${names.fr}` : `English: ${names.en} · no French name found, it will stay in English.`, names.fr ? "ok" : "warn");
+
+  const usedNames = new Map(), usedIds = new Map();
+  for (const m of models) {
+    for (const n of (m.match && m.match.names) || []) usedNames.set(n, m);
+    for (const i of (m.match && m.match.ids) || []) usedIds.set(i, m);
+  }
+  const owner = usedNames.get(androidName);
+  if (!androidName) hint("androidHint", 'The name EmuMapper shows under "Player 1". Lets EmuMapper recognise the controller.');
+  else if (owner && owner !== existing) {
+    if (existing) hint("androidHint", `Already used by ${owner.brand} ${owner.model}: it will be left out.`, "warn");
+    else { hint("androidHint", `Already used by ${owner.brand} ${owner.model}. Leave it empty: the controller will be picked by hand in EmuMapper.`, "bad"); problems.push("The name shown in EmuMapper belongs to another model."); }
+  } else hint("androidHint", "EmuMapper will recognise the controller by this name.", "ok");
+
+  const idText = tidy($("ids").value);
+  const taken = ids.map(i => [i, usedIds.get(i)]).filter(([, m]) => m && m !== existing);
+  if (!idText) hint("idsHint", "");
+  else if (!ids.length) { hint("idsHint", "Not a controller id. It looks like 2dc8:301b.", "bad"); problems.push("The controller id is not valid."); }
+  else if (taken.length && !existing) { hint("idsHint", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}. Leave it empty.`, "bad"); problems.push("The controller id belongs to another model."); }
+  else if (taken.length) hint("idsHint", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}: it will be left out.`, "warn");
+  else hint("idsHint", `Recognised: ${ids.join(", ")}`, "ok");
+
+  if (!picture) problems.push("Drop a picture.");
+  if (!brandIn) problems.push("Fill in the brand.");
+  if (!modelIn) problems.push("Fill in the model.");
+  if (!colour) problems.push("Fill in the colour.");
+  return { problems, brand, model: existing ? existing.model : modelIn, colour, names, existing };
+}
+
+function update() {
+  const r = check();
+  if (picture) {
+    const rows = [
+      ["Model", `${r.brand || "…"} ${r.model || "…"}${r.existing ? "" : r.model ? " (new)" : ""}`],
+      ["Colour", r.names ? Object.entries(r.names).map(([k, v]) => `${k}: ${v}`).join(", ") : "…"],
+      ["Swatches", swatch.join("  ")],
+    ];
+    $("summary").innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><span>${v.replace(/</g, "&lt;")}</span></div>`).join("");
+    $("downloadInfo").textContent = `${slug(r.model || "controller")}_${slug(r.names ? r.names.en : "colour")}.webp, ${picture.width} × ${picture.height} px`;
+  }
+  $("problems").innerHTML = r.problems.filter(p => p !== "Drop a picture.").map(p => `<div>${p}</div>`).join("");
+  $("send").disabled = r.problems.length > 0;
+  $("download").disabled = !picture;
+  return r;
+}
+
+/* ---------- sending ---------- */
+
+function download() {
+  const r = update();
+  picture.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug(r.model || "controller")}_${slug(r.names ? r.names.en : "colour")}.${blob.type === "image/webp" ? "webp" : "png"}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, "image/webp", 0.92);
+}
+
+function send() {
+  const r = update();
+  if (r.problems.length) return;
+  const q = new URLSearchParams({
+    template: "new-visual.yml",
+    title: `[Visual] ${r.brand} ${r.model} ${r.names.en}`,
+    brand: r.brand, model: r.model, colour: $("colour").value.trim(),
+    "android-name": $("android").value.trim(), "controller-id": $("ids").value.trim(),
+    source: $("source").value.trim(), swatches: swatch.join(" "),
+  });
+  window.open(`https://github.com/${REPO}/issues/new?${q}`, "_blank");
+}
+
+/* ---------- events ---------- */
+
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+$("file").onchange = e => e.target.files[0] && readPicture(e.target.files[0]);
+["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+document.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readPicture(f); });
+
+for (const id of ["brand", "model", "colour", "android", "ids", "source"]) $(id).addEventListener("input", update);
+document.querySelectorAll(".slot").forEach(el => {
+  el.addEventListener("click", e => {
+    if (e.target.tagName === "INPUT") return;
+    picking = picking === +el.dataset.slot ? null : +el.dataset.slot; draw();
+  });
+  el.querySelector("input").addEventListener("input", e => { swatch[+el.dataset.slot] = e.target.value.toUpperCase(); draw(); update(); });
+});
+for (const id of ["onLight", "onDark"]) $(id).addEventListener("click", e => { if (picking !== null) pickAt($(id), e); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && picking !== null) { picking = null; draw(); } });
+$("reset").onclick = () => { swatch = auto.slice(); picking = null; draw(); update(); };
+$("download").onclick = download;
+$("send").onclick = send;
+
+loadData();
+</script>
+</body>
+</html>

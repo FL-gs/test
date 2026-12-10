@@ -41,6 +41,7 @@ def main():
     parser.add_argument("--name", default="", help="name shown in EmuMapper (optional)")
     parser.add_argument("--id", default="", help="controller id such as 2dc8:301b (optional)")
     parser.add_argument("--source", default="", help="where the picture comes from (optional)")
+    parser.add_argument("--swatches", default="", help='main and accent colours such as "#EF86A5 #C53C70" (optional)')
     parser.add_argument("--author", default="local-test")
     parser.add_argument("--no-open", action="store_true", help="do not open the preview")
     args = parser.parse_args()
@@ -78,6 +79,7 @@ def main():
         f"### Name shown in EmuMapper\n\n{field(args.name)}",
         f"### Controller id\n\n{field(args.id)}",
         f"### Where the picture comes from\n\n{field(args.source)}",
+        f"### Swatches\n\n{field(args.swatches)}",
     ]) + "\n"
     body_file = os.path.join(work, "issue.md")
     with open(body_file, "w", encoding="utf-8") as f:

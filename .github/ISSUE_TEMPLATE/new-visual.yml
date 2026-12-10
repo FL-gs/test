@@ -52,3 +52,9 @@ body:
     attributes:
       label: Where the picture comes from
       description: Optional. A link, or "my photo".
+  - type: input
+    id: swatches
+    attributes:
+      label: Swatches
+      description: Optional. Main colour and accent, like "#EF86A5 #C53C70". Left empty, they are worked out from the picture.
+      placeholder: "e.g. #EF86A5 #C53C70"

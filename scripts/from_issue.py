@@ -367,13 +367,14 @@ def main():
         android_name = tidy(field(form, "Name shown in EmuMapper", required=False))
         ids = device_ids(field(form, "Controller id", required=False))
         source = tidy(field(form, "Where the picture comes from", required=False))
+        chosen = re.findall(r"#[0-9a-fA-F]{6}", field(form, "Swatches", required=False))
 
         if args.image:
             data = open(args.image, "rb").read()
         else:
             data = download(image_url(field(form, "Picture")))
         image, webp = prepare(data)
-        swatch = swatches(image)
+        swatch = [c.upper() for c in chosen[:2]] if len(chosen) >= 2 else swatches(image)
 
         with open(CATALOGUE, encoding="utf-8") as f:
             catalogue = json.load(f)
