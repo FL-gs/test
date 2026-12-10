@@ -23,11 +23,9 @@
 
   .page { max-width: 1240px; margin: 0 auto; padding: 30px 40px 36px; min-height: 100vh; display: flex; flex-direction: column; }
 
-  .crumb { display: flex; align-items: center; gap: 12px; font-size: 22px; }
-  .crumb .from { color: var(--ink2); }
-  .crumb .sep { color: var(--ink3); font-size: 18px; }
-  .crumb .here { font-weight: 500; }
-  .lead { margin: 6px 0 0; color: var(--ink2); font-size: 14.5px; }
+  .kicker { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 6px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -.01em; }
+  .lead { margin: 8px 0 0; color: var(--ink2); font-size: 14.5px; max-width: 720px; }
 
   .body { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 48px; margin-top: 30px; align-items: start; }
 
@@ -91,18 +89,28 @@
   .colour { margin-top: 22px; display: grid; justify-items: center; gap: 12px; transition: opacity .3s; }
   .colour .label { font-size: 13px; color: var(--ink3); }
   .dots { display: flex; align-items: center; gap: 26px; }
-  .dot { display: grid; justify-items: center; gap: 6px; border: 0; background: none; cursor: pointer; padding: 0; }
-  .dot .disc { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink3); transition: box-shadow .2s, transform .2s var(--ease); }
-  .dot:hover .disc { transform: scale(1.06); }
+  .dot { display: grid; justify-items: center; gap: 6px; }
+  .dot .disc { width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center;
+               box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink3); transition: box-shadow .2s, transform .2s var(--ease); }
+  .dot .disc svg { width: 18px; height: 18px; opacity: 0; transition: opacity .15s; }
+  .dot .disc:hover { transform: scale(1.06); }
+  .dot .disc:hover svg, .dot.active .disc svg { opacity: 1; }
   .dot.active .disc { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); transform: scale(1.08); }
   .dot .name { font-size: 12px; color: var(--ink2); }
   .dot.active .name { color: var(--accent); }
-  .dot .code { font: 500 12px ui-monospace, Consolas, monospace; color: var(--ink3); }
+  .dot .code { width: 76px; text-align: center; font: 500 12px ui-monospace, Consolas, monospace; color: var(--ink2); background: none;
+               border: 1.5px solid transparent; border-radius: 7px; padding: 3px 0; cursor: text; outline: none; transition: border-color .15s, background .15s; }
+  .dot .code:hover { background: rgba(0,0,0,.04); }
+  .dot .code:focus { background: var(--surface); border-color: var(--accent); color: var(--ink); }
+  .dot .code.bad { border-color: var(--negative); }
   .split { width: 58px; height: 58px; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink2); }
   .tools { display: flex; gap: 18px; font-size: 12.5px; color: var(--ink2); }
-  .tools button, .tools label { position: relative; border: 0; background: none; cursor: pointer; color: var(--ink2); padding: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline); }
-  .tools button:hover, .tools label:hover { color: var(--ink); }
-  .tools input[type=color] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .tools button { position: relative; border: 0; background: none; cursor: pointer; color: var(--ink2); padding: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline); }
+  .tools button:hover { color: var(--ink); }
+  .loupe { position: absolute; z-index: 3; pointer-events: none; display: none; align-items: center; gap: 8px; padding: 5px 10px 5px 5px;
+           border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font: 500 12px ui-monospace, Consolas, monospace; }
+  .loupe .swatch { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  .stage.dark .loupe { background: #26262A; border-color: #3C3C42; color: #F2F2F4; }
   .muted { opacity: .35; pointer-events: none; }
 
   .send { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--hairline); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -135,8 +143,9 @@
 <body>
 <div class="page">
   <div>
-    <div class="crumb"><span class="from">EmuMapper</span><span class="sep">›</span><span class="here">Add a controller</span></div>
-    <p class="lead">Give EmuMapper a picture of your controller. Check how it looks, then send it for review.</p>
+    <div class="kicker">EmuMapper · Picture helper</div>
+    <h1>Add your controller to EmuMapper</h1>
+    <p class="lead">This tool gets your picture ready, shows it as it will look in the app, and sends it for review. Once accepted, everyone using EmuMapper sees your controller.</p>
   </div>
 
   <div class="body">
@@ -190,6 +199,7 @@
         <button class="change" id="change" hidden>Change picture</button>
         <div class="float" id="float" hidden><canvas id="view"></canvas></div>
         <div class="pickbar" id="pickbar"></div>
+        <div class="loupe" id="loupe"><span class="swatch"></span><span class="hexv"></span></div>
       </div>
       <input type="file" id="file" accept="image/png,image/webp" hidden>
       <div class="note stage-note" id="pictureNote"></div>
@@ -197,13 +207,12 @@
       <div class="colour muted" id="colourBox">
         <span class="label">Colour dots</span>
         <div class="dots">
-          <button class="dot" data-slot="0"><span class="disc"></span><span class="name">Main</span><span class="code">—</span></button>
+          <div class="dot" data-slot="0"><button class="disc" title="Pick this colour on the controller"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.71 5.63l-2.34-2.34a1 1 0 0 0-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12a1 1 0 0 0 .01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg></button><span class="name">Main</span><input class="code" maxlength="7" spellcheck="false" autocomplete="off" title="Type a colour code"></div>
           <div class="split" id="split" title="As shown in EmuMapper"></div>
-          <button class="dot" data-slot="1"><span class="disc"></span><span class="name">Accent</span><span class="code">—</span></button>
+          <div class="dot" data-slot="1"><button class="disc" title="Pick this colour on the controller"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.71 5.63l-2.34-2.34a1 1 0 0 0-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12a1 1 0 0 0 .01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg></button><span class="name">Accent</span><input class="code" maxlength="7" spellcheck="false" autocomplete="off" title="Type a colour code"></div>
         </div>
         <div class="tools">
-          <span>Click a dot, then the controller</span>
-          <label>Palette<input type="color" id="palette"></label>
+          <span>Click a dot to pick its colour on the controller, or type its code</span>
           <button id="reset">Reset</button>
         </div>
       </div>
@@ -327,10 +336,13 @@ function draw() {
   document.querySelectorAll(".dot").forEach(el => {
     const i = +el.dataset.slot;
     el.querySelector(".disc").style.background = swatch ? swatch[i] : "#DEDEDA";
-    el.querySelector(".code").textContent = swatch ? swatch[i] : "—";
+    const code = el.querySelector(".code");
+    if (document.activeElement !== code) { code.value = swatch ? swatch[i] : "—"; code.classList.remove("bad"); }
+    el.querySelector(".disc svg").style.color = swatch && light(swatch[i]) ? "#1C1C1E" : "#FFFFFF";
     el.classList.toggle("active", picking === i);
   });
-  if (swatch) $("palette").value = swatch[picking ?? lastSlot].toLowerCase();
+  $("view").style.cursor = picking !== null ? DROPPER_CURSOR : "";
+  if (picking === null) $("loupe").style.display = "none";
   $("stage").classList.toggle("picking", picking !== null);
   if (picking !== null) $("pickbar").textContent = `Click on the controller to pick the ${picking ? "accent" : "main colour"} · Esc to cancel`;
 }
@@ -394,17 +406,36 @@ function workOutSwatches(canvas) {
   return [hex(main), hex(accent)];
 }
 
-function pickAt(event) {
+const DROPPER_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='-1 -1 26 26'><path fill='#1C1C1E' stroke='#FFFFFF' stroke-width='1.4' paint-order='stroke' d='M20.71 5.63l-2.34-2.34a1 1 0 0 0-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12a1 1 0 0 0 .01-1.42z'/></svg>`)}") 4 22, crosshair`;
+const light = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 160; };
+
+function colourAt(event) {
   const r = $("view").getBoundingClientRect();
   const k = Math.min(r.width / picture.width, r.height / picture.height);
   const px = Math.floor((event.clientX - r.left - (r.width - picture.width * k) / 2) / k);
   const py = Math.floor((event.clientY - r.top - (r.height - picture.height * k) / 2) / k);
-  if (px < 0 || py < 0 || px >= picture.width || py >= picture.height) return;
+  if (px < 0 || py < 0 || px >= picture.width || py >= picture.height) return null;
   const d = picture.getContext("2d").getImageData(Math.max(0, px - 2), Math.max(0, py - 2), 5, 5).data;
   const sum = [0, 0, 0]; let n = 0;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; n++; }
-  if (!n) return;
-  swatch[picking] = hex(sum.map(v => v / n));
+  return n ? hex(sum.map(v => v / n)) : null;
+}
+
+function showLoupe(event) {
+  const loupe = $("loupe"), colour = picking !== null && colourAt(event);
+  if (!colour) { loupe.style.display = "none"; return; }
+  const s = $("stage").getBoundingClientRect();
+  loupe.style.display = "flex";
+  loupe.style.left = `${event.clientX - s.left + 18}px`;
+  loupe.style.top = `${event.clientY - s.top - 44}px`;
+  loupe.querySelector(".swatch").style.background = colour;
+  loupe.querySelector(".hexv").textContent = colour;
+}
+
+function pickAt(event) {
+  const colour = colourAt(event);
+  if (!colour) return;
+  swatch[picking] = colour;
   lastSlot = picking; picking = null;
   draw(); update();
 }
@@ -593,17 +624,28 @@ document.querySelectorAll(".theme button").forEach(b => b.onclick = () => {
   $("stage").classList.toggle("dark", b.dataset.theme === "dark");
 });
 
-document.querySelectorAll(".dot").forEach(el => el.onclick = () => {
-  if (!picture) return;
-  const i = +el.dataset.slot;
-  picking = picking === i ? null : i;
-  lastSlot = i;
-  draw();
+document.querySelectorAll(".dot").forEach(el => {
+  const i = +el.dataset.slot, code = el.querySelector(".code");
+  el.querySelector(".disc").onclick = () => {
+    if (!picture) return;
+    picking = picking === i ? null : i;
+    lastSlot = i;
+    draw();
+  };
+  code.addEventListener("focus", () => { picking = null; draw(); code.select(); });
+  code.addEventListener("input", () => {
+    const m = code.value.trim().match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+    code.classList.toggle("bad", !m);
+    if (!m || !swatch) return;
+    const v = m[1].length === 3 ? m[1].split("").map(c => c + c).join("") : m[1];
+    swatch[i] = "#" + v.toUpperCase();
+    draw(); update();
+  });
+  code.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") code.blur(); });
+  code.addEventListener("blur", () => draw());
 });
-$("palette").addEventListener("input", e => {
-  if (!swatch) return;
-  swatch[lastSlot] = e.target.value.toUpperCase(); picking = null; draw(); update();
-});
+$("view").addEventListener("mousemove", showLoupe);
+$("view").addEventListener("mouseleave", () => { $("loupe").style.display = "none"; });
 $("view").addEventListener("click", e => { if (picking !== null) pickAt(e); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && picking !== null) { picking = null; draw(); } });
 $("reset").onclick = () => { if (!auto) return; swatch = auto.slice(); picking = null; draw(); update(); };
