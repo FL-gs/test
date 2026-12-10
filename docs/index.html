@@ -32,44 +32,41 @@
   .body { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 48px; margin-top: 30px; align-items: start; }
 
   .rows { display: grid; gap: 4px; }
-  .row { position: relative; padding: 12px 18px 14px; border-radius: 14px; transition: background .2s var(--ease), box-shadow .2s var(--ease); }
-  .row:focus-within, .row.lit { background: var(--surface); box-shadow: var(--shadow); }
-  .row > .label { display: block; font-size: 13px; color: var(--ink3); transition: color .2s; margin-bottom: 2px; }
-  .row:focus-within > .label, .row.lit > .label { color: var(--accent); }
-  .row input[type=text] { width: 100%; border: 0; background: none; padding: 2px 0; font-family: inherit; font-size: 21px; font-weight: 400; line-height: 1.3; color: var(--ink); outline: none; }
+  .rows { gap: 14px; }
+  .row { position: relative; }
+  .row > .label { display: block; font-size: 13px; color: var(--ink2); transition: color .2s; margin: 0 0 6px 2px; }
+  .row:focus-within > .label { color: var(--accent); }
+  .row.missing > .label { color: var(--negative); }
+  .row input[type=text] { width: 100%; border: 1.5px solid var(--hairline); background: var(--surface); border-radius: 12px; padding: 10px 14px; transition: border-color .2s; font-family: inherit; font-size: 18px; font-weight: 400; line-height: 1.3; color: var(--ink); outline: none; }
+  .row input[type=text]:hover { border-color: var(--ink3); }
+  .row input[type=text]:focus { border-color: var(--accent); }
+  .row.missing input[type=text] { border-color: var(--negative); }
   .row input::placeholder { color: var(--ink3); opacity: .55; }
-  .note { font-size: 12.5px; color: var(--ink2); margin-top: 3px; }
+  .note { font-size: 12.5px; color: var(--ink2); margin: 5px 0 0 2px; }
   .note:empty { display: none; }
   .note.ok { color: var(--positive); } .note.warn { color: #B7791F; } .note.bad { color: var(--negative); }
 
-  .picture { display: flex; align-items: center; gap: 14px; cursor: pointer; padding: 4px 0; outline: none; }
-  .picture .thumb { width: 64px; height: 46px; border-radius: 10px; border: 1.5px dashed var(--ink3); display: grid; place-items: center; color: var(--ink3); font-size: 22px; flex: none; transition: .2s; }
-  .picture .thumb img { max-width: 100%; max-height: 100%; }
-  .picture.filled .thumb { border: 0; }
-  .picture .what { font-size: 19px; }
-  .picture .sub { font-size: 12.5px; color: var(--ink2); }
-  .row.over { background: var(--surface); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 
   .more { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; cursor: pointer;
-          padding: 14px 18px; border-radius: 14px; text-align: left; transition: background .2s; }
-  .more:hover { background: rgba(255,255,255,.5); }
+          padding: 10px 2px; border-radius: 14px; text-align: left; transition: background .2s; }
   .more b { font-weight: 500; font-size: 15px; display: block; }
   .more small { color: var(--ink2); font-size: 12.5px; }
   .chev { color: var(--ink3); font-size: 22px; transition: transform .25s var(--ease); }
   .more[aria-expanded=true] .chev { transform: rotate(90deg); }
-  .extra { display: grid; gap: 4px; overflow: hidden; max-height: 0; transition: max-height .35s var(--ease); }
+  .extra { display: grid; gap: 14px; overflow: hidden; max-height: 0; transition: max-height .35s var(--ease); }
   .extra.open { max-height: 520px; }
 
   .stage-wrap { position: sticky; top: 24px; }
-  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 26px; transition: background .45s var(--ease); display: grid; place-items: center; overflow: hidden; }
+  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 26px; border: 1.5px solid var(--hairline); transition: background .45s var(--ease), border-color .2s; display: grid; place-items: center; overflow: hidden; }
+  .stage.empty-state { border-style: dashed; border-color: var(--ink3); cursor: pointer; }
+  .stage.empty-state:hover, .stage.over { border-color: var(--accent); border-style: dashed; }
+  .stage.over { background: #FCEEE9; }
+  .stage.dark { border-color: var(--dark-bg); }
   .stage.dark { background: var(--dark-bg); }
-  .stage .float { position: absolute; inset: 13% 12% 11%; animation: float 4.6s ease-in-out infinite; }
-  .stage canvas { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 18px 18px rgba(0,0,0,.16)); }
-  .stage.dark canvas { filter: drop-shadow(0 18px 22px rgba(0,0,0,.5)); }
-  @keyframes float { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(5px); } }
+  .stage .float { position: absolute; inset: 13% 12% 13%; }
+  .stage canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
   .stage.picking canvas { cursor: crosshair; }
-  .stage.picking .float { animation-play-state: paused; }
-  .empty { text-align: center; color: var(--ink3); display: grid; gap: 10px; place-items: center; cursor: pointer; }
+  .empty { text-align: center; color: var(--ink3); display: grid; gap: 10px; place-items: center; pointer-events: none; }
   .empty .ring { width: 92px; height: 92px; border-radius: 50%; border: 1.5px dashed var(--ink3); display: grid; place-items: center; font-size: 32px; }
   .empty b { color: var(--ink2); font-weight: 500; font-size: 16px; }
   [hidden] { display: none !important; }
@@ -78,7 +75,13 @@
   .stage.dark .theme { background: rgba(255,255,255,.08); }
   .theme button { border: 0; background: none; cursor: pointer; padding: 5px 14px; border-radius: 999px; font-size: 12.5px; color: var(--ink2); transition: .2s; }
   .stage.dark .theme button { color: var(--dark-ink3); }
-  .theme button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .theme button.on { background: var(--surface); color: var(--ink); }
+  .change { position: absolute; left: 16px; bottom: 16px; z-index: 2; border: 0; cursor: pointer; padding: 6px 14px; border-radius: 999px; font-size: 12.5px;
+            background: rgba(0,0,0,.05); color: var(--ink2); }
+  .change:hover { color: var(--ink); }
+  .stage.dark .change { background: rgba(255,255,255,.08); color: var(--dark-ink3); }
+  .stage.dark .change:hover { color: #F2F2F4; }
+  .stage-note { text-align: center; margin-top: 10px; }
   .stage.dark .theme button.on { background: #3C3C42; color: #F2F2F4; }
   .pickbar { position: absolute; left: 16px; top: 16px; transform: translateY(-8px); opacity: 0; pointer-events: none;
              background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; transition: .25s var(--ease); white-space: nowrap; }
@@ -109,16 +112,15 @@
   .step { display: grid; gap: 8px; transition: opacity .35s var(--ease); }
   .step.off { opacity: .35; pointer-events: none; }
   .go { display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; padding: 10px 20px 10px 10px; border-radius: 999px;
-        background: var(--surface); box-shadow: var(--shadow); font-size: 15px; font-weight: 500; transition: transform .15s var(--ease), box-shadow .2s, background .2s; }
-  .go:hover { transform: translateY(-1px); }
-  .go:active { transform: translateY(1px); }
+        background: var(--surface); border: 1.5px solid var(--hairline); font-size: 15px; font-weight: 500; transition: border-color .2s, background .2s; }
+  .go:hover { border-color: var(--ink3); }
   .go .glyph { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700;
                border: 1.5px solid var(--ink2); color: var(--ink2); transition: .25s; }
   .go.primary .glyph { background: var(--accent); border-color: var(--accent); color: #fff; }
   .go.done .glyph { background: var(--positive); border-color: var(--positive); color: #fff; font-size: 0; }
   .go.done .glyph::after { content: ""; width: 11px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-2px) rotate(-45deg); }
-  .go:disabled { cursor: not-allowed; box-shadow: none; background: rgba(255,255,255,.5); color: var(--ink3); transform: none; }
-  .go:disabled .glyph { border-color: var(--ink3); color: var(--ink3); background: none; }
+  .go.idle { background: rgba(255,255,255,.5); color: var(--ink3); }
+  .go.idle .glyph { border-color: var(--ink3); color: var(--ink3); background: none; }
   .then { font-size: 12.5px; color: var(--ink2); padding-left: 14px; line-height: 1.6; }
   kbd { font: 500 11.5px ui-monospace, Consolas, monospace; background: var(--surface); border: 1px solid var(--hairline); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
   .arrow { color: var(--ink3); font-size: 20px; padding-top: 12px; }
@@ -139,16 +141,6 @@
 
   <div class="body">
     <div class="rows">
-      <div class="row" id="pictureRow">
-        <span class="label">Picture</span>
-        <div class="picture" id="picture" tabindex="0" role="button">
-          <div class="thumb" id="thumb">+</div>
-          <div><div class="what" id="pictureWhat">Drop it here</div><div class="sub" id="pictureSub">or click to choose. PNG or WebP, background removed.</div></div>
-        </div>
-        <input type="file" id="file" accept="image/png,image/webp" hidden>
-        <div class="note" id="pictureNote"></div>
-      </div>
-
       <div class="row">
         <label class="label" for="brand">Brand</label>
         <input type="text" id="brand" list="brands" placeholder="8BitDo" autocomplete="off">
@@ -192,12 +184,15 @@
     </div>
 
     <div class="stage-wrap">
-      <div class="stage" id="stage">
+      <div class="stage empty-state" id="stage">
         <div class="theme"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div>
-        <div class="empty" id="empty"><div class="ring">+</div><b>Your controller shows here</b><span>Drop a picture anywhere on the page</span></div>
+        <div class="empty" id="empty"><div class="ring">+</div><b>Drop the picture here</b><span>or click to choose. PNG or WebP, background removed.</span></div>
+        <button class="change" id="change" hidden>Change picture</button>
         <div class="float" id="float" hidden><canvas id="view"></canvas></div>
         <div class="pickbar" id="pickbar"></div>
       </div>
+      <input type="file" id="file" accept="image/png,image/webp" hidden>
+      <div class="note stage-note" id="pictureNote"></div>
 
       <div class="colour muted" id="colourBox">
         <span class="label">Colour dots</span>
@@ -219,7 +214,7 @@
     <div class="say" id="say">Add a picture to start.</div>
     <div class="steps">
       <div class="step" id="stepCopy">
-        <button class="go primary" id="copy" disabled><span class="glyph">1</span><span id="copyText">Copy the picture</span></button>
+        <button class="go primary idle" id="copy"><span class="glyph">1</span><span id="copyText">Copy the picture</span></button>
       </div>
       <span class="arrow">›</span>
       <div class="step off" id="stepSend">
@@ -238,6 +233,7 @@ const REPO = params.get("repo") || pagesRepo || "FL-gs/emumapper-visuals";
 const TARGET_WIDTH = 800, MIN_WIDTH = 400;
 
 let catalogue = { models: [] }, frenchOf = {}, englishOf = {};
+const touched = new Set();
 let picture = null, auto = null, swatch = null, picking = null, copied = false, lastSlot = 0;
 
 const $ = id => document.getElementById(id);
@@ -279,10 +275,6 @@ function readPicture(file) {
 function refuse(text) {
   picture = null; copied = false; picking = null;
   note("pictureNote", text, "bad");
-  $("picture").classList.remove("filled");
-  $("thumb").textContent = "+";
-  $("pictureWhat").textContent = "Try another picture";
-  $("pictureSub").textContent = "PNG or WebP, background removed.";
   draw(); update();
 }
 
@@ -318,10 +310,6 @@ function prepare(img) {
   auto = workOutSwatches(out);
   swatch = auto.slice();
   note("pictureNote", "");
-  $("picture").classList.add("filled");
-  $("thumb").innerHTML = `<img src="${out.toDataURL()}" alt="">`;
-  $("pictureWhat").textContent = "Picture ready";
-  $("pictureSub").textContent = `Background removed, ${out.width} × ${out.height} px. Click to change.`;
   draw(); update();
   if (!$("brand").value) $("brand").focus();
 }
@@ -330,7 +318,8 @@ function note(id, text, kind = "") { const n = $(id); n.textContent = text; n.cl
 
 function draw() {
   const has = !!picture;
-  $("empty").hidden = has; $("float").hidden = !has;
+  $("empty").hidden = has; $("float").hidden = !has; $("change").hidden = !has;
+  $("stage").classList.toggle("empty-state", !has);
   if (has) { const v = $("view"); v.width = picture.width; v.height = picture.height; v.getContext("2d").drawImage(picture, 0, 0); }
   $("colourBox").classList.toggle("muted", !has);
   const [m, s] = swatch || ["#DEDEDA", "#DEDEDA"];
@@ -450,16 +439,20 @@ function check() {
   $("models").innerHTML = models.filter(m => m.type === "controller" && tidy(m.brand).toLowerCase() === brand.toLowerCase())
     .map(m => `<option value="${esc(m.model)}">`).join("");
 
-  if (!brandIn) note("brandNote", "");
+  for (const [id, v] of [["brand", brandIn], ["model", modelIn], ["colour", colour]])
+    $(id).closest(".row").classList.toggle("missing", !v && touched.has(id));
+
+  if (!brandIn) note("brandNote", touched.has("brand") ? "Fill in the brand, like 8BitDo." : "", "bad");
   else if (knownBrand) note("brandNote", knownBrand.brand === brandIn ? "Already in EmuMapper." : `Already in EmuMapper, written "${knownBrand.brand}".`, "ok");
   else note("brandNote", "New brand.");
 
-  if (!brandIn || !modelIn) note("modelNote", "");
+  if (!modelIn) note("modelNote", touched.has("model") ? "Fill in the model, like Ultimate 2C." : "", "bad");
+  else if (!brandIn) note("modelNote", "");
   else if (existing) note("modelNote", `Already in EmuMapper with ${existing.colours.map(c => c.name.en).join(", ")}. Yours is added next to it.`, "ok");
   else note("modelNote", "New model.");
 
   const names = colour ? colourNames(colour) : null;
-  if (!colour) note("colourNote", "");
+  if (!colour) note("colourNote", touched.has("colour") ? "Fill in the colour, like Pink." : "", "bad");
   else if (existing && existing.colours.some(c => slug(c.name.en) === slug(names.en))) {
     note("colourNote", `${existing.model} already has this colour.`, "bad");
     problems.push(`${existing.model} already has a ${names.en} picture. Use another colour name.`);
@@ -509,7 +502,7 @@ function update() {
   else if (r.missing.length) say.textContent = `Fill in the ${r.missing.join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
   else say.innerHTML = `Ready to send <b>${esc(r.brand)} ${esc(r.model)}</b> in <b>${esc(r.names.en)}</b>.`;
 
-  $("copy").disabled = !ready;
+  $("copy").classList.toggle("idle", !ready);
   $("copy").classList.toggle("done", ready && copied);
   $("copy").classList.toggle("primary", !copied);
   $("copyText").textContent = copied ? "Picture copied" : "Copy the picture";
@@ -526,6 +519,15 @@ function openMore(open) {
 /* ---------- sending ---------- */
 
 async function copyPicture() {
+  if (!picture) { note("pictureNote", "Drop the picture first.", "bad"); return; }
+  const r0 = check();
+  if (r0.missing.length || r0.problems.length) {
+    ["brand", "model", "colour"].forEach(id => touched.add(id));
+    update();
+    const first = ["brand", "model", "colour"].find(id => !tidy($(id).value));
+    if (first) $(first).focus();
+    return;
+  }
   const blob = await new Promise(done => picture.toBlob(done, "image/png"));
   try {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
@@ -559,16 +561,15 @@ function send() {
 /* ---------- events ---------- */
 
 const choose = () => $("file").click();
-$("picture").onclick = choose;
-$("empty").onclick = choose;
-$("picture").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } };
+$("stage").addEventListener("click", e => { if (!picture && !e.target.closest(".theme")) choose(); });
+$("change").onclick = e => { e.stopPropagation(); choose(); };
 $("file").onchange = e => { readPicture(e.target.files[0]); e.target.value = ""; };
 
 let dragDepth = 0;
-document.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("pictureRow").classList.add("over"); });
+document.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("stage").classList.add("over"); });
 document.addEventListener("dragover", e => e.preventDefault());
-document.addEventListener("dragleave", e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $("pictureRow").classList.remove("over"); } });
-document.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; $("pictureRow").classList.remove("over"); readPicture(e.dataTransfer.files[0]); });
+document.addEventListener("dragleave", e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $("stage").classList.remove("over"); } });
+document.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; $("stage").classList.remove("over"); readPicture(e.dataTransfer.files[0]); });
 document.addEventListener("paste", e => {
   if (/input/i.test(document.activeElement.tagName)) return;
   const item = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.type.startsWith("image/"));
@@ -576,6 +577,7 @@ document.addEventListener("paste", e => {
 });
 
 for (const id of ["brand", "model", "colour", "android", "ids", "source"]) $(id).addEventListener("input", update);
+for (const id of ["brand", "model", "colour"]) $(id).addEventListener("blur", () => { touched.add(id); update(); });
 $("brand").addEventListener("change", () => {
   const known = catalogue.models.find(m => tidy(m.brand).toLowerCase() === tidy($("brand").value).toLowerCase());
   if (known && known.brand !== $("brand").value) { $("brand").value = known.brand; update(); }
