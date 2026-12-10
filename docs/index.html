@@ -3,200 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EmuMapper · Add a controller picture</title>
+<title>EmuMapper · Add a controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F0EFEA; --card: #FFFFFF; --ink: #1C1C1E; --soft: #6E6E73; --faint: #A3A3A8; --line: #E4E2DA;
-    --field: #F7F6F2; --accent: #D9573A; --accent-soft: #FCEEE9; --ok: #2E9E5B; --ok-soft: #E7F5EC;
-    --warn: #B87A0B; --bad: #CF3E2E; --light: #F0EFEA; --dark: #1C1C1E;
+    --bg: #EFEFEC; --surface: #FFFFFF; --hairline: #DEDEDA;
+    --ink: #1C1C1E; --ink2: #6C6C70; --ink3: #A2A2A6;
+    --dark-bg: #141416; --dark-ink3: #74747A;
+    --accent: #E8532B; --accent-deep: #C4401F; --positive: #2FA866; --negative: #D64545;
+    --shadow: 0 7px 22px rgba(0,0,0,.09), 0 1px 3px rgba(0,0,0,.05);
+    --ease: cubic-bezier(.2,.8,.2,1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 28px 48px; }
-  header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
-  header p { margin: 6px 0 0; color: var(--soft); max-width: 640px; }
-  .layout { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 22px; margin-top: 22px; align-items: start; }
-  .side { position: sticky; top: 18px; display: grid; gap: 22px; }
-  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 15px/1.45 Roboto, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
 
-  .step { background: var(--card); border-radius: 20px; padding: 20px 22px 22px; transition: opacity .2s; }
-  .step.locked { opacity: .45; pointer-events: none; }
-  .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px;
-         background: var(--accent-soft); color: var(--accent); flex: none; }
-  .step.done .num { background: var(--ok-soft); color: var(--ok); }
-  .step.done .num span { display: none; }
-  .step.done .num::after { content: "✓"; }
-  .step-head h2 { margin: 0; font-size: 17px; font-weight: 650; }
-  .step-head p { margin: 1px 0 0; font-size: 13px; color: var(--soft); }
+  .page { max-width: 1240px; margin: 0 auto; padding: 30px 40px 36px; min-height: 100vh; display: flex; flex-direction: column; }
 
-  .drop { border: 2px dashed var(--line); border-radius: 16px; padding: 26px 18px; text-align: center; color: var(--soft);
-          cursor: pointer; transition: .15s; display: grid; place-items: center; gap: 4px; min-height: 150px; }
-  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
-  .drop strong { color: var(--ink); font-size: 15.5px; }
-  .drop img { max-width: 100%; max-height: 130px; }
-  .drop.filled { border-style: solid; border-color: var(--line); background: var(--field); }
-  .drop .change { font-size: 12.5px; color: var(--accent); }
+  .crumb { display: flex; align-items: center; gap: 12px; font-size: 22px; }
+  .crumb .from { color: var(--ink2); }
+  .crumb .sep { color: var(--ink3); font-size: 18px; }
+  .crumb .here { font-weight: 500; }
+  .lead { margin: 6px 0 0; color: var(--ink2); font-size: 14.5px; }
 
-  label { display: block; font-size: 13px; font-weight: 550; margin: 14px 0 6px; }
-  label:first-of-type { margin-top: 0; }
-  input[type=text] { width: 100%; padding: 11px 13px; border: 1.5px solid transparent; border-radius: 11px; font: inherit; background: var(--field); }
-  input[type=text]::placeholder { color: var(--faint); }
-  input[type=text]:focus { outline: none; border-color: var(--accent); background: #fff; }
-  input.bad { border-color: var(--bad); }
-  .hint { font-size: 12.5px; color: var(--soft); margin-top: 6px; }
-  .hint:empty { display: none; }
-  .hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); } .hint.bad { color: var(--bad); }
-  details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
-  summary { cursor: pointer; font-size: 13.5px; font-weight: 550; list-style: none; display: flex; align-items: center; gap: 8px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::before { content: "+"; width: 20px; height: 20px; border-radius: 6px; background: var(--field); display: grid; place-items: center; color: var(--soft); }
-  details[open] summary::before { content: "–"; }
-  summary small { font-weight: 400; color: var(--soft); }
-  details .inner { padding-top: 6px; }
+  .body { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 48px; margin-top: 30px; align-items: start; }
 
-  .previews { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; overflow: hidden; }
-  .previews > div { aspect-ratio: 10 / 7; display: flex; align-items: center; justify-content: center; padding: 22px; position: relative; }
-  .previews canvas { max-width: 100%; max-height: 100%; display: block; }
-  .light { background: var(--light); } .dark { background: var(--dark); }
-  .tag { position: absolute; top: 10px; left: 12px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
-  .dark .tag { color: #8E8E93; }
-  .placeholder { color: var(--faint); font-size: 13px; }
-  body.picking .previews canvas { cursor: crosshair; }
-  body.picking .previews { box-shadow: 0 0 0 3px var(--accent); }
+  .rows { display: grid; gap: 4px; }
+  .row { position: relative; padding: 12px 18px 14px; border-radius: 14px; transition: background .2s var(--ease), box-shadow .2s var(--ease); }
+  .row:focus-within, .row.lit { background: var(--surface); box-shadow: var(--shadow); }
+  .row > .label { display: block; font-size: 13px; color: var(--ink3); transition: color .2s; margin-bottom: 2px; }
+  .row:focus-within > .label, .row.lit > .label { color: var(--accent); }
+  .row input[type=text] { width: 100%; border: 0; background: none; padding: 2px 0; font-family: inherit; font-size: 21px; font-weight: 400; line-height: 1.3; color: var(--ink); outline: none; }
+  .row input::placeholder { color: var(--ink3); opacity: .55; }
+  .note { font-size: 12.5px; color: var(--ink2); margin-top: 3px; }
+  .note:empty { display: none; }
+  .note.ok { color: var(--positive); } .note.warn { color: #B7791F; } .note.bad { color: var(--negative); }
 
-  .colours { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
-  .split { width: 58px; height: 58px; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line); flex: none; }
-  .slot { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 14px; border: 2px solid var(--line); cursor: pointer; background: #fff; transition: .12s; }
-  .slot:hover { border-color: var(--faint); }
-  .slot.active { border-color: var(--accent); background: var(--accent-soft); }
-  .slot .chip { width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
-  .slot .name { font-size: 12px; color: var(--soft); }
-  .slot .code { font: 600 13.5px ui-monospace, Consolas, monospace; }
-  .slot .pipette { font-size: 11.5px; color: var(--accent); }
-  .slot input[type=color] { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
-  .tools { margin-left: auto; }
-  .link { font: inherit; font-size: 13px; color: var(--soft); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
-  .pickhint { font-size: 13px; margin-top: 12px; color: var(--soft); }
-  body.picking .pickhint { color: var(--accent); font-weight: 550; }
+  .picture { display: flex; align-items: center; gap: 14px; cursor: pointer; padding: 4px 0; outline: none; }
+  .picture .thumb { width: 64px; height: 46px; border-radius: 10px; border: 1.5px dashed var(--ink3); display: grid; place-items: center; color: var(--ink3); font-size: 22px; flex: none; transition: .2s; }
+  .picture .thumb img { max-width: 100%; max-height: 100%; }
+  .picture.filled .thumb { border: 0; }
+  .picture .what { font-size: 19px; }
+  .picture .sub { font-size: 12.5px; color: var(--ink2); }
+  .row.over { background: var(--surface); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 
-  .recap { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; margin-bottom: 16px; }
-  .recap span:nth-child(odd) { color: var(--soft); }
-  .problems { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #FDEDEB; color: var(--bad); font-size: 13.5px; }
-  .problems:empty { display: none; }
-  .problems div + div { margin-top: 4px; }
-  .actions { display: grid; gap: 10px; }
-  .action { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: 14px; border: 0; cursor: pointer;
-            font: inherit; text-align: left; background: var(--accent); color: #fff; transition: .15s; }
-  .action .n { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
-  .action b { display: block; font-size: 15px; }
-  .action small { display: block; font-size: 12.5px; opacity: .9; margin-top: 1px; }
-  .action:disabled { background: #D9D7D0; color: #8C8B86; cursor: not-allowed; }
-  .action:disabled .n { background: rgba(0,0,0,.06); }
-  .action.done { background: var(--ok); }
-  .action.done .n { font-size: 0; }
-  .action.done .n::after { content: "✓"; font-size: 13px; }
-  .after { margin-top: 14px; font-size: 13.5px; color: var(--soft); background: var(--field); border-radius: 12px; padding: 12px 14px; }
-  .after ol { margin: 6px 0 0; padding-left: 20px; }
-  .after kbd { font: 600 12px ui-monospace, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: var(--ink); }
-  .fallback { margin-top: 8px; font-size: 12.5px; }
+  .more { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; cursor: pointer;
+          padding: 14px 18px; border-radius: 14px; text-align: left; transition: background .2s; }
+  .more:hover { background: rgba(255,255,255,.5); }
+  .more b { font-weight: 500; font-size: 15px; display: block; }
+  .more small { color: var(--ink2); font-size: 12.5px; }
+  .chev { color: var(--ink3); font-size: 22px; transition: transform .25s var(--ease); }
+  .more[aria-expanded=true] .chev { transform: rotate(90deg); }
+  .extra { display: grid; gap: 4px; overflow: hidden; max-height: 0; transition: max-height .35s var(--ease); }
+  .extra.open { max-height: 520px; }
+
+  .stage-wrap { position: sticky; top: 24px; }
+  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 26px; transition: background .45s var(--ease); display: grid; place-items: center; overflow: hidden; }
+  .stage.dark { background: var(--dark-bg); }
+  .stage .float { position: absolute; inset: 13% 12% 11%; animation: float 4.6s ease-in-out infinite; }
+  .stage canvas { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 18px 18px rgba(0,0,0,.16)); }
+  .stage.dark canvas { filter: drop-shadow(0 18px 22px rgba(0,0,0,.5)); }
+  @keyframes float { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(5px); } }
+  .stage.picking canvas { cursor: crosshair; }
+  .stage.picking .float { animation-play-state: paused; }
+  .empty { text-align: center; color: var(--ink3); display: grid; gap: 10px; place-items: center; cursor: pointer; }
+  .empty .ring { width: 92px; height: 92px; border-radius: 50%; border: 1.5px dashed var(--ink3); display: grid; place-items: center; font-size: 32px; }
+  .empty b { color: var(--ink2); font-weight: 500; font-size: 16px; }
+  [hidden] { display: none !important; }
+
+  .theme { position: absolute; top: 16px; right: 16px; display: flex; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.05); z-index: 2; }
+  .stage.dark .theme { background: rgba(255,255,255,.08); }
+  .theme button { border: 0; background: none; cursor: pointer; padding: 5px 14px; border-radius: 999px; font-size: 12.5px; color: var(--ink2); transition: .2s; }
+  .stage.dark .theme button { color: var(--dark-ink3); }
+  .theme button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .stage.dark .theme button.on { background: #3C3C42; color: #F2F2F4; }
+  .pickbar { position: absolute; left: 16px; top: 16px; transform: translateY(-8px); opacity: 0; pointer-events: none;
+             background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 13px; transition: .25s var(--ease); white-space: nowrap; }
+  .stage.dark .pickbar { background: #F2F2F4; color: var(--ink); }
+  .stage.picking .pickbar { opacity: 1; transform: none; }
+
+  .colour { margin-top: 22px; display: grid; justify-items: center; gap: 12px; transition: opacity .3s; }
+  .colour .label { font-size: 13px; color: var(--ink3); }
+  .dots { display: flex; align-items: center; gap: 26px; }
+  .dot { display: grid; justify-items: center; gap: 6px; border: 0; background: none; cursor: pointer; padding: 0; }
+  .dot .disc { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink3); transition: box-shadow .2s, transform .2s var(--ease); }
+  .dot:hover .disc { transform: scale(1.06); }
+  .dot.active .disc { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); transform: scale(1.08); }
+  .dot .name { font-size: 12px; color: var(--ink2); }
+  .dot.active .name { color: var(--accent); }
+  .dot .code { font: 500 12px ui-monospace, Consolas, monospace; color: var(--ink3); }
+  .split { width: 58px; height: 58px; border-radius: 50%; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink2); }
+  .tools { display: flex; gap: 18px; font-size: 12.5px; color: var(--ink2); }
+  .tools button, .tools label { position: relative; border: 0; background: none; cursor: pointer; color: var(--ink2); padding: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hairline); }
+  .tools button:hover, .tools label:hover { color: var(--ink); }
+  .tools input[type=color] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .muted { opacity: .35; pointer-events: none; }
+
+  .send { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--hairline); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .send .say { flex: 1; min-width: 240px; font-size: 13.5px; color: var(--ink2); }
+  .send .say.bad { color: var(--negative); }
+  .steps { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .step { display: grid; gap: 8px; transition: opacity .35s var(--ease); }
+  .step.off { opacity: .35; pointer-events: none; }
+  .go { display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; padding: 10px 20px 10px 10px; border-radius: 999px;
+        background: var(--surface); box-shadow: var(--shadow); font-size: 15px; font-weight: 500; transition: transform .15s var(--ease), box-shadow .2s, background .2s; }
+  .go:hover { transform: translateY(-1px); }
+  .go:active { transform: translateY(1px); }
+  .go .glyph { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700;
+               border: 1.5px solid var(--ink2); color: var(--ink2); transition: .25s; }
+  .go.primary .glyph { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .go.done .glyph { background: var(--positive); border-color: var(--positive); color: #fff; font-size: 0; }
+  .go.done .glyph::after { content: ""; width: 11px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-2px) rotate(-45deg); }
+  .go:disabled { cursor: not-allowed; box-shadow: none; background: rgba(255,255,255,.5); color: var(--ink3); transform: none; }
+  .go:disabled .glyph { border-color: var(--ink3); color: var(--ink3); background: none; }
+  .then { font-size: 12.5px; color: var(--ink2); padding-left: 14px; line-height: 1.6; }
+  kbd { font: 500 11.5px ui-monospace, Consolas, monospace; background: var(--surface); border: 1px solid var(--hairline); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--ink); }
+  .arrow { color: var(--ink3); font-size: 20px; padding-top: 12px; }
+
+  @media (max-width: 980px) {
+    .page { padding: 24px 20px; }
+    .body { grid-template-columns: 1fr; gap: 28px; }
+    .stage-wrap { position: static; order: -1; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Add your controller to EmuMapper</h1>
-    <p>Four short steps. Nothing is sent until the last one, and you can check how the picture will look in EmuMapper before that.</p>
-  </header>
+<div class="page">
+  <div>
+    <div class="crumb"><span class="from">EmuMapper</span><span class="sep">›</span><span class="here">Add a controller</span></div>
+    <p class="lead">Give EmuMapper a picture of your controller. Check how it looks, then send it for review.</p>
+  </div>
 
-  <div class="layout">
-    <div style="display:grid; gap:22px">
-      <section class="step" id="step1">
-        <div class="step-head"><div class="num"><span>1</span></div><div><h2>Your picture</h2><p>The controller from the front, background removed.</p></div></div>
-        <div class="drop" id="drop" tabindex="0">
-          <strong>Drop the picture here</strong>
-          <span>or click to choose a PNG or WebP file</span>
+  <div class="body">
+    <div class="rows">
+      <div class="row" id="pictureRow">
+        <span class="label">Picture</span>
+        <div class="picture" id="picture" tabindex="0" role="button">
+          <div class="thumb" id="thumb">+</div>
+          <div><div class="what" id="pictureWhat">Drop it here</div><div class="sub" id="pictureSub">or click to choose. PNG or WebP, background removed.</div></div>
         </div>
         <input type="file" id="file" accept="image/png,image/webp" hidden>
-        <div class="hint" id="pictureHint"></div>
-      </section>
+        <div class="note" id="pictureNote"></div>
+      </div>
 
-      <section class="step locked" id="step2">
-        <div class="step-head"><div class="num"><span>2</span></div><div><h2>What is it?</h2><p>As it should appear in EmuMapper's picture list.</p></div></div>
-        <label for="brand">Brand</label>
-        <input type="text" id="brand" list="brands" placeholder="e.g. 8BitDo" autocomplete="off">
+      <div class="row">
+        <label class="label" for="brand">Brand</label>
+        <input type="text" id="brand" list="brands" placeholder="8BitDo" autocomplete="off">
         <datalist id="brands"></datalist>
-        <div class="hint" id="brandHint"></div>
+        <div class="note" id="brandNote"></div>
+      </div>
 
-        <label for="model">Model</label>
-        <input type="text" id="model" list="models" placeholder="e.g. Ultimate 2C" autocomplete="off">
+      <div class="row">
+        <label class="label" for="model">Model</label>
+        <input type="text" id="model" list="models" placeholder="Ultimate 2C" autocomplete="off">
         <datalist id="models"></datalist>
-        <div class="hint" id="modelHint"></div>
+        <div class="note" id="modelNote"></div>
+      </div>
 
-        <label for="colour">Colour</label>
-        <input type="text" id="colour" placeholder="e.g. Pink" autocomplete="off">
-        <div class="hint" id="colourHint"></div>
+      <div class="row">
+        <label class="label" for="colour">Colour</label>
+        <input type="text" id="colour" placeholder="Pink" autocomplete="off">
+        <div class="note" id="colourNote"></div>
+      </div>
 
-        <details id="more">
-          <summary>Recognise it automatically <small>optional</small></summary>
-          <div class="inner">
-            <p class="hint">Without these, people choose this picture by hand in EmuMapper. With them, EmuMapper shows it on its own when the controller is on.</p>
-            <label for="android">Name shown in EmuMapper</label>
-            <input type="text" id="android" placeholder="e.g. 8BitDo Ultimate 2C Wireless" autocomplete="off">
-            <div class="hint" id="androidHint">The name under "Player 1" when the controller is on.</div>
-
-            <label for="ids">Controller id</label>
-            <input type="text" id="ids" placeholder="e.g. 2dc8:301b" autocomplete="off">
-            <div class="hint" id="idsHint"></div>
-
-            <label for="source">Where the picture comes from</label>
-            <input type="text" id="source" placeholder='A link, or "my photo"' autocomplete="off">
-          </div>
-        </details>
-      </section>
+      <button class="more" id="more" aria-expanded="false">
+        <span><b>Recognise it on its own</b><small>Optional. Otherwise people pick your picture by hand.</small></span>
+        <span class="chev">›</span>
+      </button>
+      <div class="extra" id="extra">
+        <div class="row">
+          <label class="label" for="android">Name shown in EmuMapper</label>
+          <input type="text" id="android" placeholder="8BitDo Ultimate 2C Wireless" autocomplete="off">
+          <div class="note" id="androidNote">The name under "Player 1" when the controller is on.</div>
+        </div>
+        <div class="row">
+          <label class="label" for="ids">Controller id</label>
+          <input type="text" id="ids" placeholder="2dc8:301b" autocomplete="off">
+          <div class="note" id="idsNote"></div>
+        </div>
+        <div class="row">
+          <label class="label" for="source">Where the picture comes from</label>
+          <input type="text" id="source" placeholder='A link, or "my photo"' autocomplete="off">
+        </div>
+      </div>
     </div>
 
-    <div class="side">
-      <section class="step locked" id="step3">
-        <div class="step-head"><div class="num"><span>3</span></div><div><h2>Check the look</h2><p>On a light and a dark background, with its colour dots.</p></div></div>
-        <div class="previews">
-          <div class="light"><span class="tag">Light</span><canvas id="onLight" hidden></canvas><span class="placeholder" id="ph1">Your picture shows here</span></div>
-          <div class="dark"><span class="tag">Dark</span><canvas id="onDark" hidden></canvas><span class="placeholder" id="ph2"></span></div>
-        </div>
-        <div class="colours">
-          <div class="split" id="split" title="As shown in EmuMapper"></div>
-          <div class="slot" data-slot="0">
-            <div class="chip"></div>
-            <div><div class="name">Main colour</div><div class="code">—</div><div class="pipette">Click to pick</div></div>
-            <input type="color" title="Choose from a palette">
-          </div>
-          <div class="slot" data-slot="1">
-            <div class="chip"></div>
-            <div><div class="name">Accent</div><div class="code">—</div><div class="pipette">Click to pick</div></div>
-            <input type="color" title="Choose from a palette">
-          </div>
-          <div class="tools"><button class="link" id="reset">Reset</button></div>
-        </div>
-        <div class="pickhint" id="pickHint">The dots are worked out from the picture. If they look off, click one, then click on the controller where the colour is right.</div>
-      </section>
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="theme"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div>
+        <div class="empty" id="empty"><div class="ring">+</div><b>Your controller shows here</b><span>Drop a picture anywhere on the page</span></div>
+        <div class="float" id="float" hidden><canvas id="view"></canvas></div>
+        <div class="pickbar" id="pickbar"></div>
+      </div>
 
-      <section class="step locked" id="step4">
-        <div class="step-head"><div class="num"><span>4</span></div><div><h2>Send it</h2><p>A GitHub account is needed. Your picture is reviewed before it is added.</p></div></div>
-        <div class="recap" id="recap"></div>
-        <div class="problems" id="problems"></div>
-        <div class="actions">
-          <button class="action" id="copy"><span class="n">A</span><span><b>Copy the picture</b><small>It goes to your clipboard, ready to paste</small></span></button>
-          <button class="action" id="send" disabled><span class="n">B</span><span><b>Open the form on GitHub</b><small id="sendInfo">Copy the picture first</small></span></button>
+      <div class="colour muted" id="colourBox">
+        <span class="label">Colour dots</span>
+        <div class="dots">
+          <button class="dot" data-slot="0"><span class="disc"></span><span class="name">Main</span><span class="code">—</span></button>
+          <div class="split" id="split" title="As shown in EmuMapper"></div>
+          <button class="dot" data-slot="1"><span class="disc"></span><span class="name">Accent</span><span class="code">—</span></button>
         </div>
-        <div class="fallback hint" id="fallback"></div>
-        <div class="after">
-          On the GitHub page, everything is already filled in:
-          <ol>
-            <li>click in the <b>Picture</b> box and press <kbd>Ctrl</kbd> + <kbd>V</kbd></li>
-            <li>wait until the picture link appears, then press <b>Create</b></li>
-          </ol>
+        <div class="tools">
+          <span>Click a dot, then the controller</span>
+          <label>Palette<input type="color" id="palette"></label>
+          <button id="reset">Reset</button>
         </div>
-      </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="send">
+    <div class="say" id="say">Add a picture to start.</div>
+    <div class="steps">
+      <div class="step" id="stepCopy">
+        <button class="go primary" id="copy" disabled><span class="glyph">1</span><span id="copyText">Copy the picture</span></button>
+      </div>
+      <span class="arrow">›</span>
+      <div class="step off" id="stepSend">
+        <button class="go" id="send"><span class="glyph">2</span>Open the form on GitHub</button>
+        <div class="then" id="then">Click in <b>Picture</b>, press <kbd>Ctrl</kbd> <kbd>V</kbd>,<br>wait for the link, then <b>Create</b>.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -209,7 +238,7 @@ const REPO = params.get("repo") || pagesRepo || "FL-gs/emumapper-visuals";
 const TARGET_WIDTH = 800, MIN_WIDTH = 400;
 
 let catalogue = { models: [] }, frenchOf = {}, englishOf = {};
-let picture = null, auto = null, swatch = null, picking = null, copied = false;
+let picture = null, auto = null, swatch = null, picking = null, copied = false, lastSlot = 0;
 
 const $ = id => document.getElementById(id);
 const tidy = t => t.replace(/\s+/g, " ").trim();
@@ -239,20 +268,22 @@ async function loadData() {
 /* ---------- picture ---------- */
 
 function readPicture(file) {
-  if (!/^image\//.test(file.type)) return showPictureHint("This is not a picture. Use a PNG or WebP file.", "bad");
+  if (!file || !/^image\//.test(file.type)) return note("pictureNote", "This is not a picture. Use a PNG or WebP file.", "bad");
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => { prepare(img); URL.revokeObjectURL(url); };
-  img.onerror = () => showPictureHint("This file cannot be opened. Use a PNG or WebP.", "bad");
+  img.onerror = () => note("pictureNote", "This file cannot be opened. Use a PNG or WebP.", "bad");
   img.src = url;
 }
 
 function refuse(text) {
-  picture = null; copied = false;
-  showPictureHint(text, "bad");
-  $("drop").classList.remove("filled");
-  $("drop").innerHTML = "<strong>Drop another picture here</strong><span>or click to choose a PNG or WebP file</span>";
-  update();
+  picture = null; copied = false; picking = null;
+  note("pictureNote", text, "bad");
+  $("picture").classList.remove("filled");
+  $("thumb").textContent = "+";
+  $("pictureWhat").textContent = "Try another picture";
+  $("pictureSub").textContent = "PNG or WebP, background removed.";
+  draw(); update();
 }
 
 function prepare(img) {
@@ -266,7 +297,7 @@ function prepare(img) {
   let clear = 0, total = 0;
   for (let px = 0; px < width; px += 4) for (const py of [0, height - 1]) { total++; if (a(px, py) < 16) clear++; }
   for (let py = 0; py < height; py += 4) for (const px of [0, width - 1]) { total++; if (a(px, py) < 16) clear++; }
-  if (clear / total < 0.6) return refuse("The background is still there: the edges of the picture must be transparent. Remove the background first (for example with remove.bg), then save it as PNG.");
+  if (clear / total < 0.6) return refuse("The background is still there. Remove it first (remove.bg does it for free), then save as PNG.");
 
   let left = width, top = height, right = -1, bottom = -1;
   for (let py = 0; py < height; py++) for (let px = 0; px < width; px++) {
@@ -275,7 +306,7 @@ function prepare(img) {
   if (right < 0) return refuse("The picture is fully transparent.");
 
   const cw = right - left + 1, ch = bottom - top + 1;
-  if (cw < MIN_WIDTH) return refuse(`The controller is only ${cw} px wide, at least ${MIN_WIDTH} px is needed. Use a bigger picture.`);
+  if (cw < MIN_WIDTH) return refuse(`The controller is only ${cw} px wide. At least ${MIN_WIDTH} px is needed.`);
   const scale = Math.min(1, TARGET_WIDTH / cw);
   const out = document.createElement("canvas");
   out.width = Math.round(cw * scale); out.height = Math.round(ch * scale);
@@ -283,39 +314,36 @@ function prepare(img) {
   ox.imageSmoothingQuality = "high";
   ox.drawImage(c, left, top, cw, ch, 0, 0, out.width, out.height);
 
-  picture = out; copied = false;
+  picture = out; copied = false; picking = null;
   auto = workOutSwatches(out);
   swatch = auto.slice();
-  showPictureHint(`Ready: background removed, ${out.width} × ${out.height} px.`, "ok");
-  const drop = $("drop");
-  drop.classList.add("filled");
-  drop.innerHTML = `<img src="${out.toDataURL()}" alt=""><span class="change">Change picture</span>`;
+  note("pictureNote", "");
+  $("picture").classList.add("filled");
+  $("thumb").innerHTML = `<img src="${out.toDataURL()}" alt="">`;
+  $("pictureWhat").textContent = "Picture ready";
+  $("pictureSub").textContent = `Background removed, ${out.width} × ${out.height} px. Click to change.`;
   draw(); update();
   if (!$("brand").value) $("brand").focus();
 }
 
-function showPictureHint(text, kind) { const h = $("pictureHint"); h.textContent = text; h.className = "hint " + kind; }
+function note(id, text, kind = "") { const n = $(id); n.textContent = text; n.className = "note " + kind; }
 
 function draw() {
   const has = !!picture;
-  for (const [id, ph] of [["onLight", "ph1"], ["onDark", "ph2"]]) {
-    const c = $(id); c.hidden = !has; $(ph).hidden = has;
-    if (has) { c.width = picture.width; c.height = picture.height; c.getContext("2d").drawImage(picture, 0, 0); }
-  }
-  const [m, s] = swatch || ["#E4E2DA", "#E4E2DA"];
+  $("empty").hidden = has; $("float").hidden = !has;
+  if (has) { const v = $("view"); v.width = picture.width; v.height = picture.height; v.getContext("2d").drawImage(picture, 0, 0); }
+  $("colourBox").classList.toggle("muted", !has);
+  const [m, s] = swatch || ["#DEDEDA", "#DEDEDA"];
   $("split").style.background = `linear-gradient(135deg, ${m} 50%, ${s} 50%)`;
-  document.querySelectorAll(".slot").forEach(el => {
-    const i = +el.dataset.slot, value = swatch ? swatch[i] : null;
-    el.querySelector(".chip").style.background = value || "#E4E2DA";
-    el.querySelector(".code").textContent = value || "—";
-    if (value) el.querySelector("input").value = value.toLowerCase();
+  document.querySelectorAll(".dot").forEach(el => {
+    const i = +el.dataset.slot;
+    el.querySelector(".disc").style.background = swatch ? swatch[i] : "#DEDEDA";
+    el.querySelector(".code").textContent = swatch ? swatch[i] : "—";
     el.classList.toggle("active", picking === i);
-    el.querySelector(".pipette").textContent = picking === i ? "Now click on the controller" : "Click to pick";
   });
-  $("pickHint").textContent = picking === null
-    ? "The dots are worked out from the picture. If they look off, click one, then click on the controller where the colour is right."
-    : `Click on the controller to pick the ${picking ? "accent" : "main colour"}. Press Esc to cancel.`;
-  document.body.classList.toggle("picking", picking !== null);
+  if (swatch) $("palette").value = swatch[picking ?? lastSlot].toLowerCase();
+  $("stage").classList.toggle("picking", picking !== null);
+  if (picking !== null) $("pickbar").textContent = `Click on the controller to pick the ${picking ? "accent" : "main colour"} · Esc to cancel`;
 }
 
 /* ---------- swatches ---------- */
@@ -377,16 +405,18 @@ function workOutSwatches(canvas) {
   return [hex(main), hex(accent)];
 }
 
-function pickAt(canvas, event) {
-  const r = canvas.getBoundingClientRect();
-  const px = Math.floor((event.clientX - r.left) / r.width * picture.width);
-  const py = Math.floor((event.clientY - r.top) / r.height * picture.height);
+function pickAt(event) {
+  const r = $("view").getBoundingClientRect();
+  const k = Math.min(r.width / picture.width, r.height / picture.height);
+  const px = Math.floor((event.clientX - r.left - (r.width - picture.width * k) / 2) / k);
+  const py = Math.floor((event.clientY - r.top - (r.height - picture.height * k) / 2) / k);
+  if (px < 0 || py < 0 || px >= picture.width || py >= picture.height) return;
   const d = picture.getContext("2d").getImageData(Math.max(0, px - 2), Math.max(0, py - 2), 5, 5).data;
   const sum = [0, 0, 0]; let n = 0;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { sum[0] += d[i]; sum[1] += d[i + 1]; sum[2] += d[i + 2]; n++; }
   if (!n) return;
   swatch[picking] = hex(sum.map(v => v / n));
-  picking = null;
+  lastSlot = picking; picking = null;
   draw(); update();
 }
 
@@ -408,8 +438,6 @@ function colourNames(colour) {
   return { en: cap(colour) };
 }
 
-function hint(id, text, kind = "") { const h = $(id); h.textContent = text; h.className = "hint " + kind; }
-
 function check() {
   const brandIn = tidy($("brand").value), modelIn = tidy($("model").value), colour = tidy($("colour").value);
   const androidName = tidy($("android").value).toLowerCase(), ids = deviceIds($("ids").value);
@@ -422,20 +450,20 @@ function check() {
   $("models").innerHTML = models.filter(m => m.type === "controller" && tidy(m.brand).toLowerCase() === brand.toLowerCase())
     .map(m => `<option value="${esc(m.model)}">`).join("");
 
-  if (!brandIn) hint("brandHint", "");
-  else if (knownBrand) hint("brandHint", knownBrand.brand === brandIn ? "Known brand." : `Known brand, written "${knownBrand.brand}".`, "ok");
-  else hint("brandHint", "New brand.");
+  if (!brandIn) note("brandNote", "");
+  else if (knownBrand) note("brandNote", knownBrand.brand === brandIn ? "Already in EmuMapper." : `Already in EmuMapper, written "${knownBrand.brand}".`, "ok");
+  else note("brandNote", "New brand.");
 
-  if (!brandIn || !modelIn) hint("modelHint", "");
-  else if (existing) hint("modelHint", `Known model. Your colour is added next to ${existing.colours.map(c => c.name.en).join(", ")}.`, "ok");
-  else hint("modelHint", "New model.");
+  if (!brandIn || !modelIn) note("modelNote", "");
+  else if (existing) note("modelNote", `Already in EmuMapper with ${existing.colours.map(c => c.name.en).join(", ")}. Yours is added next to it.`, "ok");
+  else note("modelNote", "New model.");
 
   const names = colour ? colourNames(colour) : null;
-  if (!colour) hint("colourHint", "");
+  if (!colour) note("colourNote", "");
   else if (existing && existing.colours.some(c => slug(c.name.en) === slug(names.en))) {
-    hint("colourHint", `${existing.model} already has a ${names.en} picture.`, "bad");
+    note("colourNote", `${existing.model} already has this colour.`, "bad");
     problems.push(`${existing.model} already has a ${names.en} picture. Use another colour name.`);
-  } else hint("colourHint", names.fr ? `Shown as "${names.en}" in English and "${names.fr}" in French.` : `Shown as "${names.en}". No French name found, it stays in English.`, names.fr ? "ok" : "warn");
+  } else note("colourNote", names.fr ? `"${names.en}" in English, "${names.fr}" in French.` : `"${names.en}". No French name found, it stays in English.`, names.fr ? "ok" : "warn");
 
   const usedNames = new Map(), usedIds = new Map();
   for (const m of models) {
@@ -443,28 +471,24 @@ function check() {
     for (const i of (m.match && m.match.ids) || []) usedIds.set(i, m);
   }
   const owner = usedNames.get(androidName);
-  $("android").classList.remove("bad"); $("ids").classList.remove("bad");
-  if (!androidName) hint("androidHint", 'The name under "Player 1" when the controller is on.');
+  if (!androidName) note("androidNote", 'The name under "Player 1" when the controller is on.');
   else if (owner && owner !== existing) {
-    if (existing) hint("androidHint", `Already used by ${owner.brand} ${owner.model}, so it will be left out.`, "warn");
+    if (existing) note("androidNote", `Already used by ${owner.brand} ${owner.model}, so it will be left out.`, "warn");
     else {
-      hint("androidHint", `Already used by ${owner.brand} ${owner.model}. Two models cannot share it: leave this empty, people will pick your picture by hand.`, "bad");
-      $("android").classList.add("bad");
-      problems.push(`The name shown in EmuMapper belongs to ${owner.brand} ${owner.model}. Leave it empty.`);
+      note("androidNote", `Already used by ${owner.brand} ${owner.model}. Leave it empty: two models cannot share a name.`, "bad");
+      problems.push(`The name shown in EmuMapper belongs to ${owner.brand} ${owner.model}.`);
     }
-  } else hint("androidHint", "EmuMapper will recognise the controller by this name.", "ok");
+  } else note("androidNote", "EmuMapper will recognise the controller by this name.", "ok");
 
   const idText = tidy($("ids").value);
   const taken = ids.map(i => [i, usedIds.get(i)]).filter(([, m]) => m && m !== existing);
-  if (!idText) hint("idsHint", "Two groups of 4 characters, like 2dc8:301b.");
-  else if (!ids.length) {
-    hint("idsHint", "This does not look like a controller id. It looks like 2dc8:301b.", "bad");
-    $("ids").classList.add("bad"); problems.push("The controller id is not valid.");
-  } else if (taken.length && !existing) {
-    hint("idsHint", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}. Leave it empty.`, "bad");
-    $("ids").classList.add("bad"); problems.push(`The controller id belongs to ${taken[0][1].brand} ${taken[0][1].model}. Leave it empty.`);
-  } else if (taken.length) hint("idsHint", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}, so it will be left out.`, "warn");
-  else hint("idsHint", `Recognised: ${ids.join(", ")}.`, "ok");
+  if (!idText) note("idsNote", "");
+  else if (!ids.length) { note("idsNote", "Not a controller id. It looks like 2dc8:301b.", "bad"); problems.push("The controller id is not valid."); }
+  else if (taken.length && !existing) {
+    note("idsNote", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}. Leave it empty.`, "bad");
+    problems.push(`The controller id belongs to ${taken[0][1].brand} ${taken[0][1].model}.`);
+  } else if (taken.length) note("idsNote", `${taken[0][0]} is already used by ${taken[0][1].brand} ${taken[0][1].model}, so it will be left out.`, "warn");
+  else note("idsNote", `Recognised: ${ids.join(", ")}.`, "ok");
 
   const missing = [];
   if (!brandIn) missing.push("brand");
@@ -475,34 +499,28 @@ function check() {
 
 function update() {
   const r = check();
-  const has = !!picture, detailsDone = has && !r.missing.length && !r.problems.length;
-  $("step1").classList.toggle("done", has);
-  $("step2").classList.toggle("locked", !has);
-  $("step2").classList.toggle("done", detailsDone);
-  $("step3").classList.toggle("locked", !has);
-  $("step3").classList.toggle("done", has);
-  $("step4").classList.toggle("locked", !has);
-  if (has && r.problems.some(p => /name shown|controller id/.test(p))) $("more").open = true;
+  const ready = !!picture && !r.missing.length && !r.problems.length;
+  if (r.problems.some(p => /name shown|controller id/.test(p))) openMore(true);
 
-  $("recap").innerHTML = [
-    ["Brand", r.brand || "…"],
-    ["Model", r.model ? `${r.model}${r.existing ? "" : " (new)"}` : "…"],
-    ["Colour", r.names ? Object.values(r.names).join(" / ") : "…"],
-    ["Dots", swatch ? swatch.join("  ") : "…"],
-  ].map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("");
+  const say = $("say");
+  say.classList.toggle("bad", !!picture && r.problems.length > 0);
+  if (!picture) say.textContent = "Add a picture to start.";
+  else if (r.problems.length) say.textContent = r.problems[0];
+  else if (r.missing.length) say.textContent = `Fill in the ${r.missing.join(", ").replace(/, ([^,]*)$/, " and $1")}.`;
+  else say.innerHTML = `Ready to send <b>${esc(r.brand)} ${esc(r.model)}</b> in <b>${esc(r.names.en)}</b>.`;
 
-  const blocking = r.missing.length ? [`Fill in the ${r.missing.join(", ")} in step 2.`] : [];
-  $("problems").innerHTML = has ? [...blocking, ...r.problems].map(p => `<div>${esc(p)}</div>`).join("") : "";
-
-  const ready = detailsDone;
   $("copy").disabled = !ready;
   $("copy").classList.toggle("done", ready && copied);
-  $("copy").querySelector("b").textContent = copied ? "Picture copied" : "Copy the picture";
-  $("copy").querySelector("small").textContent = copied ? "Click again to copy it once more" : "It goes to your clipboard, ready to paste";
-  $("send").disabled = !(ready && copied);
-  $("sendInfo").textContent = !ready ? "Finish the steps above first" : copied ? "Then paste the picture with Ctrl + V" : "Copy the picture first";
-  $("step4").classList.toggle("done", false);
+  $("copy").classList.toggle("primary", !copied);
+  $("copyText").textContent = copied ? "Picture copied" : "Copy the picture";
+  $("send").classList.toggle("primary", ready && copied);
+  $("stepSend").classList.toggle("off", !(ready && copied));
   return r;
+}
+
+function openMore(open) {
+  $("more").setAttribute("aria-expanded", open);
+  $("extra").classList.toggle("open", open);
 }
 
 /* ---------- sending ---------- */
@@ -511,8 +529,7 @@ async function copyPicture() {
   const blob = await new Promise(done => picture.toBlob(done, "image/png"));
   try {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    copied = true;
-    $("fallback").textContent = "";
+    $("then").innerHTML = 'Click in <b>Picture</b>, press <kbd>Ctrl</kbd> <kbd>V</kbd>,<br>wait for the link, then <b>Create</b>.';
   } catch (e) {
     const r = check();
     const a = document.createElement("a");
@@ -520,9 +537,9 @@ async function copyPicture() {
     a.download = `${slug(r.model || "controller")}_${slug(r.names ? r.names.en : "colour")}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    copied = true;
-    $("fallback").textContent = "Your browser did not allow copying, so the picture was downloaded instead. On GitHub, drag that file into the Picture box.";
+    $("then").innerHTML = 'Copying was blocked, so the picture was downloaded.<br>Drag it into <b>Picture</b>, then <b>Create</b>.';
   }
+  copied = true;
   update();
 }
 
@@ -541,36 +558,58 @@ function send() {
 
 /* ---------- events ---------- */
 
-const drop = $("drop");
-drop.onclick = () => $("file").click();
-drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") $("file").click(); };
-$("file").onchange = e => e.target.files[0] && readPicture(e.target.files[0]);
-["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
-document.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readPicture(f); });
+const choose = () => $("file").click();
+$("picture").onclick = choose;
+$("empty").onclick = choose;
+$("picture").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); } };
+$("file").onchange = e => { readPicture(e.target.files[0]); e.target.value = ""; };
+
+let dragDepth = 0;
+document.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; $("pictureRow").classList.add("over"); });
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("dragleave", e => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; $("pictureRow").classList.remove("over"); } });
+document.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; $("pictureRow").classList.remove("over"); readPicture(e.dataTransfer.files[0]); });
 document.addEventListener("paste", e => {
-  const item = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith("image/"));
-  if (item && !/input/i.test(document.activeElement.tagName)) readPicture(item.getAsFile());
+  if (/input/i.test(document.activeElement.tagName)) return;
+  const item = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.type.startsWith("image/"));
+  if (item) readPicture(item.getAsFile());
 });
 
 for (const id of ["brand", "model", "colour", "android", "ids", "source"]) $(id).addEventListener("input", update);
-document.querySelectorAll(".slot").forEach(el => {
-  el.addEventListener("click", e => {
-    if (!picture || e.target.tagName === "INPUT") return;
-    picking = picking === +el.dataset.slot ? null : +el.dataset.slot; draw();
-  });
-  el.querySelector("input").addEventListener("input", e => {
-    if (!swatch) return;
-    swatch[+el.dataset.slot] = e.target.value.toUpperCase(); picking = null; draw(); update();
-  });
+$("brand").addEventListener("change", () => {
+  const known = catalogue.models.find(m => tidy(m.brand).toLowerCase() === tidy($("brand").value).toLowerCase());
+  if (known && known.brand !== $("brand").value) { $("brand").value = known.brand; update(); }
 });
-for (const id of ["onLight", "onDark"]) $(id).addEventListener("click", e => { if (picking !== null) pickAt($(id), e); });
+$("model").addEventListener("change", () => {
+  const r = check();
+  if (r.existing && r.existing.model !== $("model").value) { $("model").value = r.existing.model; update(); }
+});
+$("more").onclick = () => openMore($("more").getAttribute("aria-expanded") !== "true");
+
+document.querySelectorAll(".theme button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".theme button").forEach(o => o.classList.toggle("on", o === b));
+  $("stage").classList.toggle("dark", b.dataset.theme === "dark");
+});
+
+document.querySelectorAll(".dot").forEach(el => el.onclick = () => {
+  if (!picture) return;
+  const i = +el.dataset.slot;
+  picking = picking === i ? null : i;
+  lastSlot = i;
+  draw();
+});
+$("palette").addEventListener("input", e => {
+  if (!swatch) return;
+  swatch[lastSlot] = e.target.value.toUpperCase(); picking = null; draw(); update();
+});
+$("view").addEventListener("click", e => { if (picking !== null) pickAt(e); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && picking !== null) { picking = null; draw(); } });
 $("reset").onclick = () => { if (!auto) return; swatch = auto.slice(); picking = null; draw(); update(); };
 $("copy").onclick = copyPicture;
 $("send").onclick = send;
 
 draw();
+update();
 loadData();
 </script>
 </body>
