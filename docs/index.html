@@ -328,7 +328,7 @@ function draw() {
   if (has) { const v = $("view"); v.width = picture.width; v.height = picture.height; v.getContext("2d").drawImage(picture, 0, 0); }
   $("colourBox").classList.toggle("muted", !has);
   const [m, s] = swatch || ["#DEDEDA", "#DEDEDA"];
-  $("split").style.background = `linear-gradient(135deg, ${m} 50%, ${s} 50%)`;
+  $("split").style.background = `linear-gradient(135deg, ${m} calc(50% - .7px), ${s} calc(50% + .7px))`;
   document.querySelectorAll(".dot").forEach(el => {
     const i = +el.dataset.slot;
     el.querySelector(".disc").style.background = swatch ? swatch[i] : "#DEDEDA";
