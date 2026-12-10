@@ -24,8 +24,6 @@
   .page { max-width: 1240px; margin: 0 auto; padding: 30px 40px 36px; min-height: 100vh; display: flex; flex-direction: column; }
 
   .kicker { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  h1 { margin: 6px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -.01em; }
-  .lead { margin: 8px 0 0; color: var(--ink2); font-size: 14.5px; max-width: 720px; }
 
   .body { flex: 1; display: grid; grid-template-columns: 400px 1fr; gap: 48px; margin-top: 30px; align-items: start; }
 
@@ -47,7 +45,7 @@
 
   .more { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; cursor: pointer;
           padding: 10px 2px; border-radius: 14px; text-align: left; transition: background .2s; }
-  .more b { font-weight: 500; font-size: 15px; display: block; }
+  .more b { font-weight: 500; font-size: 15px; }
   .more small { color: var(--ink2); font-size: 12.5px; }
   .chev { color: var(--ink3); font-size: 22px; transition: transform .25s var(--ease); }
   .more[aria-expanded=true] .chev { transform: rotate(90deg); }
@@ -144,8 +142,6 @@
 <div class="page">
   <div>
     <div class="kicker">EmuMapper · Picture helper</div>
-    <h1>Add your controller to EmuMapper</h1>
-    <p class="lead">This tool gets your picture ready, shows it as it will look in the app, and sends it for review. Once accepted, everyone using EmuMapper sees your controller.</p>
   </div>
 
   <div class="body">
@@ -171,7 +167,7 @@
       </div>
 
       <button class="more" id="more" aria-expanded="false">
-        <span><b>Recognise it on its own</b><small>Optional. Otherwise people pick your picture by hand.</small></span>
+        <span><b>Advanced</b> <small>(optional)</small></span>
         <span class="chev">›</span>
       </button>
       <div class="extra" id="extra">
@@ -473,17 +469,17 @@ function check() {
   for (const [id, v] of [["brand", brandIn], ["model", modelIn], ["colour", colour]])
     $(id).closest(".row").classList.toggle("missing", !v && touched.has(id));
 
-  if (!brandIn) note("brandNote", touched.has("brand") ? "Fill in the brand, like 8BitDo." : "", "bad");
+  if (!brandIn) note("brandNote", touched.has("brand") ? "Brand is required." : "", "bad");
   else if (knownBrand) note("brandNote", knownBrand.brand === brandIn ? "Already in EmuMapper." : `Already in EmuMapper, written "${knownBrand.brand}".`, "ok");
   else note("brandNote", "New brand.");
 
-  if (!modelIn) note("modelNote", touched.has("model") ? "Fill in the model, like Ultimate 2C." : "", "bad");
+  if (!modelIn) note("modelNote", touched.has("model") ? "Model is required." : "", "bad");
   else if (!brandIn) note("modelNote", "");
   else if (existing) note("modelNote", `Already in EmuMapper with ${existing.colours.map(c => c.name.en).join(", ")}. Yours is added next to it.`, "ok");
   else note("modelNote", "New model.");
 
   const names = colour ? colourNames(colour) : null;
-  if (!colour) note("colourNote", touched.has("colour") ? "Fill in the colour, like Pink." : "", "bad");
+  if (!colour) note("colourNote", touched.has("colour") ? "Colour is required." : "", "bad");
   else if (existing && existing.colours.some(c => slug(c.name.en) === slug(names.en))) {
     note("colourNote", `${existing.model} already has this colour.`, "bad");
     problems.push(`${existing.model} already has a ${names.en} picture. Use another colour name.`);
